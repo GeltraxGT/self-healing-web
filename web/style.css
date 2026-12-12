@@ -19,6 +19,10 @@
 
 * { box-sizing: border-box; }
 
+/* .asset-broken etc. set display, which would otherwise override the
+   UA rule for [hidden] and leave broken placeholders visible after healing. */
+[hidden] { display: none !important; }
+
 body {
   margin: 0 auto;
   max-width: 1080px;

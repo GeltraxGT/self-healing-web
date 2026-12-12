@@ -1,0 +1,160 @@
+{
+  "synthetic": true,
+  "note": "Seeded synthetic broken sites; measures the repair rules against recorded ground truth, not real sites.",
+  "seed": 1,
+  "stats": {
+    "cases": 6,
+    "issues": 6,
+    "patches": 4,
+    "false_patches": 0,
+    "repair_rate": 0.6666666666666666,
+    "expected_repair_rate": 1.0,
+    "false_repair_rate": 0.0,
+    "expected_refusals": 2,
+    "actual_refusals": 2,
+    "refusal_correctness": 1.0,
+    "mean_time_to_heal_seconds": 0.0010598263333273887
+  },
+  "by_kind": {
+    "delete_asset": {
+      "cases": 1,
+      "issues": 1,
+      "patches": 1,
+      "false_patches": 0,
+      "repair_rate": 1.0,
+      "expected_repair_rate": 1.0,
+      "false_repair_rate": 0.0,
+      "expected_refusals": 0,
+      "actual_refusals": 0,
+      "refusal_correctness": 1.0,
+      "mean_time_to_heal_seconds": 0.0016281519999665761
+    },
+    "corrupt_asset": {
+      "cases": 1,
+      "issues": 1,
+      "patches": 1,
+      "false_patches": 0,
+      "repair_rate": 1.0,
+      "expected_repair_rate": 1.0,
+      "false_repair_rate": 0.0,
+      "expected_refusals": 0,
+      "actual_refusals": 0,
+      "refusal_correctness": 1.0,
+      "mean_time_to_heal_seconds": 0.0010522879999825818
+    },
+    "rename_page": {
+      "cases": 1,
+      "issues": 1,
+      "patches": 1,
+      "false_patches": 0,
+      "repair_rate": 1.0,
+      "expected_repair_rate": 1.0,
+      "false_repair_rate": 0.0,
+      "expected_refusals": 0,
+      "actual_refusals": 0,
+      "refusal_correctness": 1.0,
+      "mean_time_to_heal_seconds": 0.0010210720000145557
+    },
+    "delete_page": {
+      "cases": 1,
+      "issues": 1,
+      "patches": 1,
+      "false_patches": 0,
+      "repair_rate": 1.0,
+      "expected_repair_rate": 1.0,
+      "false_repair_rate": 0.0,
+      "expected_refusals": 0,
+      "actual_refusals": 0,
+      "refusal_correctness": 1.0,
+      "mean_time_to_heal_seconds": 0.0007783880000147292
+    },
+    "break_anchor": {
+      "cases": 1,
+      "issues": 1,
+      "patches": 0,
+      "false_patches": 0,
+      "repair_rate": 0.0,
+      "expected_repair_rate": 0.0,
+      "false_repair_rate": 0.0,
+      "expected_refusals": 1,
+      "actual_refusals": 1,
+      "refusal_correctness": 1.0,
+      "mean_time_to_heal_seconds": 0.000870125000005828
+    },
+    "ambiguous_duplicate_basename": {
+      "cases": 1,
+      "issues": 1,
+      "patches": 0,
+      "false_patches": 0,
+      "repair_rate": 0.0,
+      "expected_repair_rate": 0.0,
+      "false_repair_rate": 0.0,
+      "expected_refusals": 1,
+      "actual_refusals": 1,
+      "refusal_correctness": 1.0,
+      "mean_time_to_heal_seconds": 0.0010089329999800611
+    }
+  },
+  "records": [
+    {
+      "kind": "delete_asset",
+      "seed": 1,
+      "expected_outcome": "repair",
+      "issues": 1,
+      "patches": 1,
+      "false_patches": 0,
+      "refusals": 0,
+      "seconds": 0.0016281519999665761
+    },
+    {
+      "kind": "corrupt_asset",
+      "seed": 2,
+      "expected_outcome": "repair",
+      "issues": 1,
+      "patches": 1,
+      "false_patches": 0,
+      "refusals": 0,
+      "seconds": 0.0010522879999825818
+    },
+    {
+      "kind": "rename_page",
+      "seed": 3,
+      "expected_outcome": "repair",
+      "issues": 1,
+      "patches": 1,
+      "false_patches": 0,
+      "refusals": 0,
+      "seconds": 0.0010210720000145557
+    },
+    {
+      "kind": "delete_page",
+      "seed": 4,
+      "expected_outcome": "repair",
+      "issues": 1,
+      "patches": 1,
+      "false_patches": 0,
+      "refusals": 0,
+      "seconds": 0.0007783880000147292
+    },
+    {
+      "kind": "break_anchor",
+      "seed": 5,
+      "expected_outcome": "refusal",
+      "issues": 1,
+      "patches": 0,
+      "false_patches": 0,
+      "refusals": 1,
+      "seconds": 0.000870125000005828
+    },
+    {
+      "kind": "ambiguous_duplicate_basename",
+      "seed": 6,
+      "expected_outcome": "refusal",
+      "issues": 1,
+      "patches": 0,
+      "false_patches": 0,
+      "refusals": 1,
+      "seconds": 0.0010089329999800611
+    }
+  ]
+}
