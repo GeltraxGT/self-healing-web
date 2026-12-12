@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Healing Web — live demo</title>
+<meta name="description" content="A seeded broken site is health-checked and healed from a mirror, a fossil and a peer; semantic damage is refused with the reason stated.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <p class="kicker">Self-Healing Web</p>
+  <h1>Sites that repair themselves — and refuse when they shouldn’t.</h1>
+  <p class="lede">Below is a small site with seeded breakage: a missing logo, a corrupt
+  banner, a link pointing at where a page used to live, and an anchor whose target
+  section was deleted. Run the health check, then heal it. Every repair is a patch
+  with provenance; the anchor is refused, because inventing content would rewrite meaning.</p>
+  <p class="honest" role="note"><strong>Honest label:</strong> in-browser simulation
+  mirroring the Python rules — seeded breakage, no network, nothing is fetched or
+  uploaded. The real detector/healer is the <code>healweb</code> Python package in this repo.</p>
+</header>
+
+<main>
+  <section class="controls" aria-label="Demo controls">
+    <button id="btn-check" type="button" disabled>Run health check</button>
+    <button id="btn-heal" type="button" disabled>Heal</button>
+    <button id="btn-reset" type="button" disabled>Reset breakage</button>
+    <p id="status" class="status" role="status" aria-live="polite">Loading seeded site…</p>
+  </section>
+
+  <div class="layout">
+    <section class="panel site-panel" aria-labelledby="site-heading">
+      <h2 id="site-heading">The site: Harbour Bakery <span class="path">index.html</span></h2>
+
+      <div id="loading" class="loading" aria-hidden="true">
+        <div class="skeleton skeleton-wide"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton skeleton-narrow"></div>
+        <p>Loading seeded site…</p>
+      </div>
+
+      <article id="site" class="site" hidden>
+        <div class="site-head">
+          <div class="asset" id="asset-logo">
+            <div class="asset-broken" data-broken>
+              <span class="broken-mark" aria-hidden="true">✕</span>
+              <span>Image missing: <code>assets/logo.svg</code></span>
+              <span class="badge badge-broken">BROKEN — missing asset</span>
+            </div>
+            <figure class="asset-fixed" data-fixed hidden>
+              <svg viewBox="0 0 120 64" width="120" height="64" role="img" aria-label="Harbour Bakery logo: a loaf under a harbour arch">
+                <path d="M10 58 V34 a50 26 0 0 1 100 0 V58" fill="none" stroke="#14532d" stroke-width="5"/>
+                <ellipse cx="60" cy="46" rx="30" ry="13" fill="#d97706"/>
+                <path d="M44 40 l7 7 M58 38 l7 7 M72 40 l7 7" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <figcaption><span class="badge badge-repaired">REPAIRED</span>
+              <code>assets/logo.svg</code> restored</figcaption>
+            </figure>
+          </div>
+          <div>
+            <h3>Harbour Bakery</h3>
+            <p>Bread from the harbour oven, every morning since 1962.</p>
+          </div>
+        </div>
+
+        <div class="asset" id="asset-banner">
+          <div class="asset-broken asset-corrupt" data-broken>
+            <span class="glitch" aria-hidden="true">▓▒░█▞▚▒▓░█▞</span>
+            <span>Banner unreadable: <code>assets/banner.svg</code> (hash does not match the manifest)</span>
+            <span class="badge badge-broken">BROKEN — corrupt asset</span>
+          </div>
+          <figure class="asset-fixed" data-fixed hidden>
+            <svg viewBox="0 0 320 72" width="320" height="72" role="img" aria-label="Banner: sunrise over harbour water with three boats">
+              <rect width="320" height="72" fill="#fef3c7"/>
+              <circle cx="160" cy="34" r="16" fill="#d97706"/>
+              <path d="M0 52 q20-8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V72 H0 Z" fill="#14532d"/>
+              <path d="M52 50 l10-14 10 14 Z M240 50 l10-14 10 14 Z" fill="#7c2d12"/>
+            </svg>
+            <figcaption><span class="badge badge-repaired">REPAIRED</span>
+            <code>assets/banner.svg</code> restored, manifest-verified</figcaption>
+          </figure>
+        </div>
+
+        <nav class="site-nav" aria-label="Bakery site navigation">
+          <a id="link-menu" href="menu.html">Today’s menu</a>
+          <span id="link-menu-note" class="link-note"><span class="badge badge-broken">BROKEN — broken link</span>
+          points at <code>menu.html</code>, which is not on this site</span>
+          <a id="link-hours" href="#opening-hours">Opening hours</a>
+          <span id="link-hours-note" class="link-note"><span class="badge badge-broken">BROKEN — broken anchor</span>
+          no element with <code>id="opening-hours"</code> exists</span>
+        </nav>
+
+        <p id="menu-preview" class="menu-preview" hidden>
+          <strong>Simulated destination:</strong> <code>pages/menu.html</code> — sourdough,
+          rye, harbour buns. (In this simulation the click is intercepted so you stay on the demo page.)
+        </p>
+      </article>
+    </section>
+
+    <section class="panel report-panel" aria-labelledby="report-heading">
+      <h2 id="report-heading">Health report</h2>
+      <p id="report-empty" class="report-empty">No check run yet. The site above is
+      visibly broken, but the healer only acts on what detection reports — press
+      “Run health check”.</p>
+      <ol id="issues" class="issues"></ol>
+      <p id="summary" class="summary" hidden></p>
+    </section>
+  </div>
+
+  <section class="rules" aria-labelledby="rules-heading">
+    <h2 id="rules-heading">The rules being mirrored</h2>
+    <ul>
+      <li><strong>Restore only when unambiguous.</strong> A missing file is restored when every
+      source holding it agrees byte-for-byte, or a manifest hash selects exactly one copy.</li>
+      <li><strong>Provenance on every patch.</strong> Each repair names the source and its kind —
+      mirror, fossil or peer — plus a confidence.</li>
+      <li><strong>Link rewrites are guesses, labelled as such.</strong> A broken link is rewritten
+      only when exactly one file shares its basename, at confidence 0.6.</li>
+      <li><strong>Meaning is never invented.</strong> A broken anchor is always refused: the missing
+      section’s words cannot be recovered from a mirror of bytes.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Self-Healing Web · MIT · Python stdlib core, this page is a simulation of its rules.</p>
+</footer>
+
+<script src="heal.js"></script>
+</body>
+</html>
