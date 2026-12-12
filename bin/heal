@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""heal — Self-Healing Web command line interface.
+
+Commands:
+  heal demo [--seed N]     seeded synthetic broken sites: heal, print report
+  heal bench [--cases N] [--seed N]
+                           run the seeded benchmark, write bench/results.json
+  heal check <dir>         detect issues in a directory of files
+
+Exit codes: 0 success (check: no issues), 1 issues found by check or a
+runtime failure, 2 usage error or the healweb package is unavailable.
+No network, no credentials. See SPEC.md section 10.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+
+def _load_healweb():
+    try:
+        import healweb
+    except ImportError:
+        return None
+    return healweb
+
+
+def _unavailable() -> int:
+    print("heal: healweb package not found; this command needs the real "
+          "healer (Slice A) and will not fake a report", file=sys.stderr)
+    return 2
+
+
+def _print_report(title, report) -> None:
+    print(title)
+    if report.issues:
+        print("  issues:")
+        for issue in report.issues:
+            print(f"    - {issue.kind}: {issue.page} -> {issue.target}"
+                  + (f" ({issue.detail})" if getattr(issue, "detail", "") else ""))
+    else:
+        print("  issues: none")
+    if report.patches:
+        print("  patches:")
+        for patch in report.patches:
+            print(f"    - {patch.action} {patch.path} "
+                  f"from {patch.source_name} ({patch.source_kind}), "
+                  f"confidence {patch.confidence}: {patch.reason}")
+    if report.refusals:
+        print("  refusals:")
+        for refusal in report.refusals:
+            issue = refusal.issue
+            print(f"    - {issue.kind}: {issue.page} -> {issue.target}: "
+                  f"{refusal.reason}")
+    stats = report.stats()
+    print(f"  repaired {stats['repaired']}/{stats['issues']} "
+          f"(repair_rate {stats['repair_rate']:.2f}), "
+          f"refused {stats['refused']}")
+
+
+def cmd_demo(args) -> int:
+    healweb = _load_healweb()
+    if healweb is None:
+        return _unavailable()
+    from bench.benchmark import BREAKAGE_KINDS, generate_case
+
+    print("Self-Healing Web demo — seeded synthetic broken sites "
+          f"(seed {args.seed}); not real sites.")
+    for kind in BREAKAGE_KINDS:
+        case = generate_case(args.seed, kind)
+        site = healweb.Site(dict(case.broken_files), name=f"demo-{kind}")
+        sources = [
+            healweb.Source(name, skind, healweb.Site(dict(files), name=name))
+            for name, skind, files in case.sources
+        ]
+        report = healweb.heal(site, sources, manifest=case.manifest)
+        _print_report(f"\n[{kind}] {case.description}", report)
+    return 0
+
+
+def cmd_bench(args) -> int:
+    from bench.benchmark import main as bench_main
+
+    return bench_main(["--cases", str(args.cases), "--seed", str(args.seed)])
+
+
+def cmd_check(args) -> int:
+    root = Path(args.directory)
+    if not root.is_dir():
+        print(f"heal check: not a directory: {root}", file=sys.stderr)
+        return 2
+    healweb = _load_healweb()
+    if healweb is None:
+        return _unavailable()
+    files = {}
+    for path in sorted(root.rglob("*")):
+        if path.is_file():
+            files[path.relative_to(root).as_posix()] = path.read_bytes()
+    issues = healweb.detect(healweb.Site(files, name=root.name))
+    if not issues:
+        print(f"{root}: no issues in {len(files)} file(s)")
+        return 0
+    print(f"{root}: {len(issues)} issue(s) in {len(files)} file(s)")
+    for issue in issues:
+        print(f"  - {issue.kind}: {issue.page} -> {issue.target}"
+              + (f" ({issue.detail})" if getattr(issue, "detail", "") else ""))
+    return 1
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="heal",
+        description="Self-Healing Web: detect and repair broken links "
+                    "and assets, with provenance; refuse semantic damage.")
+    sub = parser.add_subparsers(dest="command", metavar="command")
+    demo = sub.add_parser(
+        "demo", help="seeded synthetic broken sites: heal and print report")
+    demo.add_argument("--seed", type=int, default=0)
+    demo.set_defaults(func=cmd_demo)
+    bench = sub.add_parser(
+        "bench", help="run the seeded benchmark, write bench/results.json")
+    bench.add_argument("--cases", type=int, default=60)
+    bench.add_argument("--seed", type=int, default=0)
+    bench.set_defaults(func=cmd_bench)
+    check = sub.add_parser(
+        "check", help="detect issues in a directory of files")
+    check.add_argument("directory")
+    check.set_defaults(func=cmd_check)
+    return parser
+
+
+def main(argv=None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not hasattr(args, "func"):
+        parser.print_help()
+        return 2
+    try:
+        return args.func(args)
+    except BrokenPipeError:
+        return 1
+    except Exception as exc:  # runtime failure, stated plainly
+        print(f"heal: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
